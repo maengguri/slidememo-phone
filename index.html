@@ -73,6 +73,27 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .now b{flex:1;min-width:0;font-weight:650;font-size:15px}
 .prog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .prog .line{flex:1;height:3px;border-radius:2px;background:var(--rule);overflow:hidden}.prog .line i{display:block;height:100%;background:var(--pen)}
+.chw{--c:var(--cl);margin:0 -10px;border-radius:14px;border:1px solid transparent}
+@media (prefers-color-scheme:dark){.chw{--c:var(--cd)}}
+.chw.open{background:color-mix(in srgb,var(--c) 7%,transparent);border-color:color-mix(in srgb,var(--c) 22%,transparent);margin-bottom:6px}
+.ch .chi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.chi svg{color:var(--c)!important;transform:none!important}
+.chw.full .chi{opacity:.55}
+.chw .ch{padding:12px 10px;border-bottom:0}
+.chw .items{padding:0 10px 10px;border-bottom:0}
+.chw .ck{border-color:color-mix(in srgb,var(--c) 70%,var(--ink3))}
+.chw .item.done .ck{background:var(--c);border-color:var(--c);color:var(--sheet)}
+.chw .item.is-now .ck{border-color:var(--c);border-width:2.5px}
+.chw .item.is-now .tl{font-weight:700}
+.chtip{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:var(--ink3);line-height:1.5}
+.chtip span{flex:1}
+.chtip button{flex:none;padding:6px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.rx{display:block;width:100%;text-align:left;margin:12px 0 2px;padding:14px 16px;border-radius:14px;background:var(--penSoft)}
+.rx .rh{font-size:12.5px;font-weight:700;color:var(--pen)}
+.rx .rs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rx .rs small{display:block;font-size:12px;color:var(--ink3)}
+.rx .rs b{font-size:20px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rx q{display:block;margin-top:8px;font-size:14.5px;line-height:1.5;color:var(--ink)}
 .ch{display:flex;align-items:center;gap:10px;width:100%;padding:14px 0;border-bottom:1px solid var(--rule2);text-align:left}
 .ch span{flex:1;min-width:0;font-weight:650;font-size:15.5px}
 .ch em{font-style:normal;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
@@ -125,6 +146,21 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .tools button:active{background:var(--rule2)}
 .tools .cnt{margin-left:auto;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 /* 처음 */
+.planbtn{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;padding:8px 14px 8px 12px;border-radius:10px;background:var(--penSoft);color:var(--pen);font-weight:650;font-size:14.5px}
+.planbtn:active{opacity:.7}
+.pv{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--sheet);padding-top:env(safe-area-inset-top)}
+.pv-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 22px calc(40px + env(safe-area-inset-bottom));font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.pv-body h1{font-size:23px;line-height:1.35;margin:12px 0 10px;letter-spacing:-.02em}
+.pv-body h2{font-size:19px;margin:30px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--rule);letter-spacing:-.01em}
+.pv-body h3{font-size:16.5px;margin:22px 0 6px}.pv-body h4{font-size:15.5px;margin:18px 0 4px}
+.pv-body p{margin:0 0 12px}.pv-body ul{margin:0 0 12px;padding-left:20px}.pv-body li{margin:2px 0}
+.pv-body blockquote{margin:0 0 12px;color:var(--ink3);font-size:14px;line-height:1.6}
+.pv-body code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;color:var(--pen)}
+.tw{overflow-x:auto;margin:4px -22px 16px;padding:0 22px}
+.pv-body table{border-collapse:collapse;font-size:14px;line-height:1.55;min-width:100%}
+.pv-body th,.pv-body td{border:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top;min-width:90px}
+.pv-body th{background:var(--rule2);font-weight:700}
+.pv-empty{padding:60px 0;text-align:center;color:var(--ink3)}
 .login{max-width:400px;margin:56px auto 0;padding:0 4px}
 .login img{width:72px;height:72px;border-radius:20px}
 .login h1{font-size:26px;font-weight:750;letter-spacing:-.02em;margin:20px 0 8px}
@@ -145,6 +181,10 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  <button data-t="memos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>메모</button>
  <button data-t="games"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="12" r=".6" fill="currentColor"/><circle cx="17.5" cy="14" r=".6" fill="currentColor"/></svg>게임</button>
 </nav>
+<section class="pv hide" id="pv">
+ <div class="ed-top"><button class="back" id="pvBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>게임</button><span class="ctx" id="pvCtx"></span></div>
+ <div class="pv-body" id="pvBody"></div>
+</section>
 <section class="ed hide" id="ed">
  <div class="ed-top"><button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>목록</button><span class="ctx" id="ctx"></span><span class="pill" id="st"><i></i><span>자동 저장</span></span></div>
  <div class="ed-body"><input class="ed-title" id="nt" placeholder="제목" autocomplete="off"><div class="ed-hint hide" id="hint"></div><textarea class="ed-text" id="tx" placeholder="여기에 쓰세요"></textarea><div class="maps hide" id="maps"></div></div>
@@ -155,7 +195,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='2F959FF911';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='C9C0C9A46D';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -203,20 +243,25 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
  else{
   if(!data.games.length)h+='<div class="empty"><img src="icon-192.png" alt="">아직 게임이 없어요.<br>노트북 위젯의 GAME START로 만들어 주세요.</div>';
   data.games.forEach((g,gi)=>{const all=g.chapters.filter(c=>!/기타|보관함|미분류/.test(c.name)).flatMap(c=>c.items),nd=all.filter(i=>i.done).length,pct=all.length?nd*100/all.length:0;
-   h+=`<section class="game"><h2>${esc(g.title)}</h2>`;
+   h+=`<section class="game"><h2>${esc(g.title)}</h2><button class="planbtn" data-plan="${gi}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>기획서 보기</button>`;
+   if(g.react){const r=g.react;h+=`<button class="rx" data-react="${gi}"><span class="rh">출시 반응 · ${esc(r.at)}</span><span class="rs"><span><small>지금</small><b>${num(r.playing)}명</b></span><span><small>하루 방문</small><b>${r.day>=0?'+'+num(r.day):num(r.visits)}</b></span><span><small>좋아요</small><b>${r.like>=0?r.like+'%':'-'}</b></span></span>${(r.good||[]).map(q=>`<q>${esc(q)}</q>`).join('')}</button>`}
    h+=`<div class="prog"><div class="line"><i style="width:${pct}%"></i></div>${nd} / ${all.length}</div>`;
    g.chapters.forEach((c,ci)=>{const k='o'+gi+'_'+ci,ss=sessionStorage.getItem(k),open=ss==='1'||(!ss&&c.items.some(i=>i.title===g.next));const cd=c.items.filter(i=>i.done).length;
     const keep=KEEP.test(c.name),wait=keep?data.ideas.filter(x=>x.game===g.id&&!c.items.some(i=>i.title===x.text)):[];
-    h+=`<button class="ch${open?' open':''}" data-o="${k}" data-open="${open?1:0}"><span>${esc(c.name)}</span><em>${keep?(c.items.length+wait.length)+'개':cd+'/'+c.items.length}</em>${chev}</button>`;
+    const cs=chStyle(c.name),full=!keep&&c.items.length&&cd===c.items.length;
+    h+=`<div class="chw${open?' open':''}${full?' full':''}" style="--cl:${cs.l};--cd:${cs.d}"><button class="ch${open?' open':''}" data-o="${k}" data-open="${open?1:0}"><span class="chi">${cs.i}</span><span>${esc(c.name)}</span><em>${keep?(c.items.length+wait.length)+'개':cd+'/'+c.items.length}</em>${chev}</button>`;
     if(open){h+='<div class="items">';
+     if(cs.t)h+=`<div class="chtip"><span>${cs.t}</span>${cs.b?`<button data-${cs.b}="${gi}">${cs.b==='plan'?'기획서 보기':'출시 반응'}</button>`:''}</div>`;
      if(keep){h+=`<div class="idea"><input data-idea="${gi}" placeholder="떠오른 아이디어 바로 적기" enterkeyhint="done"><button data-ideab="${gi}">추가</button></div>`;
       if(!c.items.length&&!wait.length)h+='<div class="idea-note">어디에 넣을지 모르는 생각을 여기 모아 두세요. 나중에 Claude가 알맞은 목차로 옮겨 줘요.</div>';
       wait.forEach(x=>{h+=`<div class="item wait"><span class="ck"></span><span class="tx"><span class="tl">${esc(x.text)}</span><span class="sb">노트북을 켜면 보관함에 들어가요</span></span></div>`})}c.items.forEach((it,ii)=>{const m=memoOf(g.id,it.title),mt=m?firstLine(m.text):'';
-     h+=`<button class="item${it.done?' done':''}${it.title===g.next?' is-now':''}" data-i="${gi}_${ci}_${ii}"><span class="ck">${it.done?tick:''}</span><span class="tx"><span class="tl">${esc(it.title)}</span>${it.sub?`<span class="sb">${esc(it.sub)}</span>`:''}${mt?`<span class="mm">${pen}<span>${esc(mt)}</span></span>`:''}</span></button>`});h+='</div>'}});
+     h+=`<button class="item${it.done?' done':''}${it.title===g.next?' is-now':''}" data-i="${gi}_${ci}_${ii}"><span class="ck">${it.done?tick:''}</span><span class="tx"><span class="tl">${esc(it.title)}</span>${it.sub?`<span class="sb">${esc(it.sub)}</span>`:''}${mt?`<span class="mm">${pen}<span>${esc(mt)}</span></span>`:''}</span></button>`});h+='</div>'}h+='</div>'});
    h+='</section>'})}
  $('#main').innerHTML=h;
  const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value.trim().toLowerCase();const p=qi.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{sessionStorage.setItem(b.dataset.o,b.dataset.open==='1'?'0':'1');render()});
+ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPlan(data.games[+b.dataset.plan]));
+ document.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{const g=data.games[+b.dataset.react];alert(g.react?'자세한 그래프와 홍보 효과는 노트북 위젯의 [출시 반응]에서 볼 수 있어요.':'출시 후 노트북 위젯의 [출시 반응]에서 게임 주소를 연결하면 여기에 숫자가 보여요.')});
  document.querySelectorAll('[data-idea]').forEach(inp=>{const go=()=>addIdea(data.games[+inp.dataset.idea],inp);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};document.querySelector(`[data-ideab="${inp.dataset.idea}"]`).onclick=go});
  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const[g,c,i]=b.dataset.i.split('_').map(Number);openItem(data.games[g],data.games[g].chapters[c].items[i])});
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openNote(data.notes.find(x=>x.id===b.dataset.m)))}
@@ -276,6 +321,36 @@ async function save(){if(!edit)return;if(saving){pend=true;return}clearTimeout(t
  edit.v=cur;setSt('저장됨','ok')}catch(e){setSt('저장 못 함','err');$('#ctx').textContent=e.message}finally{saving=false;if(pend){pend=false;save()}}}
 async function closeEd(){clearTimeout(timer);while(saving||pend)await new Promise(r=>setTimeout(r,120));await save();edit=null;$('#ed').classList.add('hide');document.body.style.overflow='';render()}
 $('#back').onclick=closeEd;
+function num(n){n=+n||0;if(n>=1e8)return(n/1e8).toFixed(1).replace(/\.0$/,'')+'억';if(n>=1e4)return(n/1e4).toFixed(1).replace(/\.0$/,'')+'만';return n.toLocaleString()}
+const SV=(p)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const CHS=[
+ [/준비/,'#5F6B7A','#AEB4BD','<path d="M5 21V4h11l-2 4 2 4H5"/>','',''],
+ [/기획|스토리/,'#2F6FD0','#8AB4F8','<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>','정한 내용은 기획서에 모여요','plan'],
+ [/월드|캐릭터|맵/,'#4E8A1E','#9CCC65','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>','',''],
+ [/기능|화면|시스템/,'#1E857A','#80CBC4','<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>','',''],
+ [/꾸미기|디자인|아트/,'#C2185B','#F48FB1','<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>','그림 시안은 노트북 위젯 항목 메모에서 GPT로 받아요',''],
+ [/사운드|소리|음악/,'#7B3FC6','#C58AF9','<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>','저작권 없는 소리만 쓰고 출처는 메모에',''],
+ [/연출|애니|이펙트/,'#C8611A','#FFAB70','<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l4-4M9 8l4-4M15 8l4-4"/>','',''],
+ [/다듬기|테스트|밸런스/,'#9A7400','#FDD663','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>','',''],
+ [/번역|출시|업데이트/,'#0E7FB0','#4FC3F7','<path d="M5 15c-1 2-1 4-1 4s2 0 4-1M9 15l-3-3c2-6 7-9 13-9 0 6-3 11-9 13z"/><circle cx="15" cy="9" r="1.5"/>','출시하면 노트북 위젯에서 게임 주소를 연결해요','react'],
+ [/홍보|광고|마케팅/,'#D0453A','#FF8A80','<path d="M3 11v3h3l7 4V7L6 11z"/><path d="M17 9a4 4 0 0 1 0 6"/>','홍보한 날을 적어 두면 효과를 비교할 수 있어요','react'],
+ [/기타|보관함|미분류/,'#8D6E63','#BCAAA4','<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>','','']];
+function chStyle(n){const c=CHS.find(x=>x[0].test(n))||[0,'#2F6FD0','#8AB4F8','<circle cx="12" cy="12" r="8"/>','',''];return{l:c[1],d:c[2],i:SV(c[3]),t:c[4],b:c[5]}}
+function inl(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/&lt;br\s*\/?&gt;/g,'<br>')}
+function md2html(md){const L=(md||'').split(/\r?\n/);let h='',i=0,ul=false;const end=()=>{if(ul){h+='</ul>';ul=false}};
+ while(i<L.length){const l=L[i];
+  if(/^\s*\|/.test(l)){end();const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(L[i++]);const R=rows.filter(r=>!/^\s*\|[\s:\-|]+\|\s*$/.test(r)).map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+   h+='<div class="tw"><table>'+R.map((r,k)=>'<tr>'+r.map(c=>k?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join('')+'</tr>').join('')+'</table></div>';continue}
+  let m;
+  if(m=l.match(/^\s*(#{1,4})\s+(.+)$/)){end();h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`}
+  else if(m=l.match(/^\s*>\s?(.*)$/)){end();h+=`<blockquote>${inl(m[1])}</blockquote>`}
+  else if(m=l.match(/^\s*[-*]\s+(\[([ xX])\]\s*)?(.+)$/)){if(!ul){h+='<ul>';ul=true}h+=`<li>${m[1]?(m[2]===' '?'☐ ':'☑ '):''}${inl(m[3])}</li>`}
+  else if(/^\s*(---+|\*\*\*+)\s*$/.test(l)||/^\s*<!--/.test(l)||!l.trim())end();
+  else{end();h+=`<p>${inl(l)}</p>`}
+  i++}
+ end();return h}
+function openPlan(g){$('#pvCtx').textContent=g.title;$('#pvBody').innerHTML=g.plan?md2html(g.plan):'<div class="pv-empty">아직 기획서가 없어요.<br>노트북 위젯의 <b>기획서 채우기</b>로 만들어 주세요.</div>';$('#pvBody').scrollTop=0;$('#pv').classList.remove('hide');document.body.style.overflow='hidden'}
+$('#pvBack').onclick=()=>{$('#pv').classList.add('hide');document.body.style.overflow=''};
 $('#fab').onclick=()=>openNote({id:'',title:'',body:'',cat});
 $('#refresh').onclick=async()=>{$('#sync').textContent='…';await load()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.setItem('sm_tab',tab);window.scrollTo(0,0);render()});
