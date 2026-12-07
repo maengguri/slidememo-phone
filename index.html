@@ -155,7 +155,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='2F959FF911';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -170,7 +170,8 @@ async function fetchData(){const r=await fetch(API+'?t='+Date.now(),{headers:H()
  if(r.status===401||r.status===403)throw new Error('토큰이 맞지 않거나 기간이 끝났어요. 새 토큰을 넣어 주세요.');
  if(r.status===404)throw new Error('아직 메모가 없어요. 노트북 위젯을 한 번 켜 주세요.');
  if(!r.ok)throw new Error('연결하지 못했어요 ('+r.status+'). 잠시 뒤 다시 해 주세요.');
- const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted','cats','ideas'])data[k]=data[k]||[]}
+ const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted','cats','ideas'])data[k]=data[k]||[];
+ if(data.pv&&data.pv!==PV&&sessionStorage.getItem('sm_rl')!==data.pv){sessionStorage.setItem('sm_rl',data.pv);location.replace(location.pathname+'?v='+data.pv);await new Promise(()=>{})}}
 async function commit(apply,msg){for(let k=0;k<3;k++){apply(data);data.hash='';
   const r=await fetch(API,{method:'PUT',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(JSON.stringify(data)),sha})});
   if(r.ok){sha=(await r.json()).content.sha;return}
@@ -203,7 +204,6 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
   if(!data.games.length)h+='<div class="empty"><img src="icon-192.png" alt="">아직 게임이 없어요.<br>노트북 위젯의 GAME START로 만들어 주세요.</div>';
   data.games.forEach((g,gi)=>{const all=g.chapters.filter(c=>!/기타|보관함|미분류/.test(c.name)).flatMap(c=>c.items),nd=all.filter(i=>i.done).length,pct=all.length?nd*100/all.length:0;
    h+=`<section class="game"><h2>${esc(g.title)}</h2>`;
-   if(g.next)h+=`<div class="now"><small>지금</small><b>${esc(g.next)}</b></div>`;
    h+=`<div class="prog"><div class="line"><i style="width:${pct}%"></i></div>${nd} / ${all.length}</div>`;
    g.chapters.forEach((c,ci)=>{const k='o'+gi+'_'+ci,ss=sessionStorage.getItem(k),open=ss==='1'||(!ss&&c.items.some(i=>i.title===g.next));const cd=c.items.filter(i=>i.done).length;
     const keep=KEEP.test(c.name),wait=keep?data.ideas.filter(x=>x.game===g.id&&!c.items.some(i=>i.title===x.text)):[];
