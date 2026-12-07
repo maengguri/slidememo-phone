@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#F6F3ED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1C1D21" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SlideMemo">
@@ -20,8 +20,8 @@
  --pen:#2D4E6E;--penSoft:#E4EBF1;--blush:#C9675F;--blushSoft:#F6E3DF;--done:#7C8A7E;
  color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
- --paper:#151413;--sheet:#1C1A18;--ink:#EDE8E0;--ink2:#B5ADA2;--ink3:#8C857B;--rule:#2C2925;--rule2:#24221F;
- --pen:#9DB9D6;--penSoft:#1F2A35;--blush:#E39A92;--blushSoft:#3A2624;--done:#8E9C90;
+ --paper:#1C1D21;--sheet:#222428;--ink:#E8E9EC;--ink2:#B4B8C0;--ink3:#8A8F98;--rule:#2E3036;--rule2:#27292E;
+ --pen:#8AB4F8;--penSoft:#233148;--blush:#8AB4F8;--blushSoft:#1F2B40;--done:#5E7FB0;
  color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);overflow-x:hidden}
@@ -103,6 +103,23 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .ed-hint{font-size:13px;color:var(--ink3);padding:2px 0 10px}
 .ed-text{flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font-family:inherit;font-size:17px;line-height:1.8;font-weight:400;padding:6px 0 28px}
 .ed-title::placeholder,.ed-text::placeholder{color:var(--ink3)}
+.ed.multi .ed-body{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.maps{padding:4px 0 32px}
+.map{margin:0 0 14px;padding:14px 16px 6px;border-radius:14px;background:var(--paper);border:1px solid var(--rule)}
+.map-h{display:flex;align-items:center;gap:6px}
+.map-n{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:18px;font-weight:750;letter-spacing:-.01em;padding:2px 0}
+.map-n::placeholder,.map-b::placeholder{color:var(--ink3)}
+.map-x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink3)}
+.map-x:active{background:var(--rule2)}
+.map-b{display:block;width:100%;min-height:200px;border:0;outline:0;resize:none;overflow:hidden;background:none;color:var(--ink);font:inherit;font-size:16.5px;line-height:1.8;padding:6px 0 10px}
+.addmap{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:50px;border-radius:14px;border:1.5px dashed var(--rule);color:var(--ink2);font-weight:650;font-size:15px}
+.addmap:active{background:var(--rule2)}
+.idea{display:flex;gap:8px;margin:6px 0 4px}
+.idea input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font-size:15.5px;outline:0}
+.idea input:focus{border-color:var(--pen)}
+.idea button{flex:none;height:42px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14.5px}
+.idea-note{font-size:13px;color:var(--ink3);padding:4px 0 6px;line-height:1.55}
+.item.wait{opacity:.6;cursor:default}
 .tools{display:flex;align-items:center;gap:4px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);background:var(--sheet)}
 .tools button{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink2)}
 .tools button:active{background:var(--rule2)}
@@ -130,7 +147,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 </nav>
 <section class="ed hide" id="ed">
  <div class="ed-top"><button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>목록</button><span class="ctx" id="ctx"></span><span class="pill" id="st"><i></i><span>자동 저장</span></span></div>
- <div class="ed-body"><input class="ed-title" id="nt" placeholder="제목" autocomplete="off"><div class="ed-hint hide" id="hint"></div><textarea class="ed-text" id="tx" placeholder="여기에 쓰세요"></textarea></div>
+ <div class="ed-body"><input class="ed-title" id="nt" placeholder="제목" autocomplete="off"><div class="ed-hint hide" id="hint"></div><textarea class="ed-text" id="tx" placeholder="여기에 쓰세요"></textarea><div class="maps hide" id="maps"></div></div>
  <div class="tools">
   <button id="bCheck" aria-label="체크 상자"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>체크</button>
   <button id="bDot" aria-label="점 목록"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5.5" cy="7" r="1.3" fill="currentColor"/><circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="5.5" cy="17" r="1.3" fill="currentColor"/><path d="M10 7h10M10 12h10M10 17h10"/></svg>목록</button>
@@ -153,7 +170,7 @@ async function fetchData(){const r=await fetch(API+'?t='+Date.now(),{headers:H()
  if(r.status===401||r.status===403)throw new Error('토큰이 맞지 않거나 기간이 끝났어요. 새 토큰을 넣어 주세요.');
  if(r.status===404)throw new Error('아직 메모가 없어요. 노트북 위젯을 한 번 켜 주세요.');
  if(!r.ok)throw new Error('연결하지 못했어요 ('+r.status+'). 잠시 뒤 다시 해 주세요.');
- const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted','cats'])data[k]=data[k]||[]}
+ const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted','cats','ideas'])data[k]=data[k]||[]}
 async function commit(apply,msg){for(let k=0;k<3;k++){apply(data);data.hash='';
   const r=await fetch(API,{method:'PUT',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(JSON.stringify(data)),sha})});
   if(r.ok){sha=(await r.json()).content.sha;return}
@@ -189,47 +206,68 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
    if(g.next)h+=`<div class="now"><small>지금</small><b>${esc(g.next)}</b></div>`;
    h+=`<div class="prog"><div class="line"><i style="width:${pct}%"></i></div>${nd} / ${all.length}</div>`;
    g.chapters.forEach((c,ci)=>{const k='o'+gi+'_'+ci,ss=sessionStorage.getItem(k),open=ss==='1'||(!ss&&c.items.some(i=>i.title===g.next));const cd=c.items.filter(i=>i.done).length;
-    h+=`<button class="ch${open?' open':''}" data-o="${k}" data-open="${open?1:0}"><span>${esc(c.name)}</span><em>${cd}/${c.items.length}</em>${chev}</button>`;
-    if(open){h+='<div class="items">';c.items.forEach((it,ii)=>{const m=memoOf(g.id,it.title),mt=m?firstLine(m.text):'';
+    const keep=KEEP.test(c.name),wait=keep?data.ideas.filter(x=>x.game===g.id&&!c.items.some(i=>i.title===x.text)):[];
+    h+=`<button class="ch${open?' open':''}" data-o="${k}" data-open="${open?1:0}"><span>${esc(c.name)}</span><em>${keep?(c.items.length+wait.length)+'개':cd+'/'+c.items.length}</em>${chev}</button>`;
+    if(open){h+='<div class="items">';
+     if(keep){h+=`<div class="idea"><input data-idea="${gi}" placeholder="떠오른 아이디어 바로 적기" enterkeyhint="done"><button data-ideab="${gi}">추가</button></div>`;
+      if(!c.items.length&&!wait.length)h+='<div class="idea-note">어디에 넣을지 모르는 생각을 여기 모아 두세요. 나중에 Claude가 알맞은 목차로 옮겨 줘요.</div>';
+      wait.forEach(x=>{h+=`<div class="item wait"><span class="ck"></span><span class="tx"><span class="tl">${esc(x.text)}</span><span class="sb">노트북을 켜면 보관함에 들어가요</span></span></div>`})}c.items.forEach((it,ii)=>{const m=memoOf(g.id,it.title),mt=m?firstLine(m.text):'';
      h+=`<button class="item${it.done?' done':''}${it.title===g.next?' is-now':''}" data-i="${gi}_${ci}_${ii}"><span class="ck">${it.done?tick:''}</span><span class="tx"><span class="tl">${esc(it.title)}</span>${it.sub?`<span class="sb">${esc(it.sub)}</span>`:''}${mt?`<span class="mm">${pen}<span>${esc(mt)}</span></span>`:''}</span></button>`});h+='</div>'}});
    h+='</section>'})}
  $('#main').innerHTML=h;
  const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value.trim().toLowerCase();const p=qi.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{sessionStorage.setItem(b.dataset.o,b.dataset.open==='1'?'0':'1');render()});
+ document.querySelectorAll('[data-idea]').forEach(inp=>{const go=()=>addIdea(data.games[+inp.dataset.idea],inp);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};document.querySelector(`[data-ideab="${inp.dataset.idea}"]`).onclick=go});
  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const[g,c,i]=b.dataset.i.split('_').map(Number);openItem(data.games[g],data.games[g].chapters[c].items[i])});
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openNote(data.notes.find(x=>x.id===b.dataset.m)))}
 /* 쓰기 화면 */
 function setSt(t,c){const s=$('#st');s.className='pill'+(c?' '+c:'');s.lastElementChild.textContent=t}
-function count(){$('#cnt').textContent=$('#tx').value.length.toLocaleString()+'자'}
+const KEEP=/기타|보관함|미분류/,MULTI=/맵별\s*전개/;let curTA=null;
+function body(){if(!edit||!edit.multi)return $('#tx').value;return [...document.querySelectorAll('#maps .map')].map((d,i)=>{const n=d.querySelector('.map-n').value.trim(),b=d.querySelector('.map-b').value.trim();return n||b?'## '+(n||'맵 '+(i+1))+'\n'+b:''}).filter(Boolean).join('\n\n')}
+function count(){$('#cnt').textContent=(edit&&edit.multi?body():$('#tx').value).length.toLocaleString()+'자'}
+function grow(t){t.style.height='auto';t.style.height=Math.max(200,t.scrollHeight)+'px'}
+function splitMaps(t){const out=[];let cur=null;(t||'').split('\n').forEach(l=>{const m=l.match(/^\s*##\s+(.*?)\s*$/);if(m){cur={n:m[1],b:''};out.push(cur);return}if(!cur){if(!l.trim())return;cur={n:'',b:''};out.push(cur)}cur.b+=l+'\n'});out.forEach(x=>x.b=x.b.trim());if(!out.length)out.push({n:'',b:''});return out}
+function addMap(n,b,focus){const box=$('#maps'),i=box.querySelectorAll('.map').length+1,d=document.createElement('div');d.className='map';
+ d.innerHTML=`<div class="map-h"><input class="map-n" placeholder="맵 ${i} 이름 (예: 버려진 부엌)"><button class="map-x" aria-label="이 맵 지우기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea class="map-b" placeholder="처음 들어오면 무엇이 보이고, 플레이어가 무엇을 하면, 어떤 일이 벌어지는지 장면처럼 쭉 써 주세요"></textarea>`;
+ const ni=d.querySelector('.map-n'),ta=d.querySelector('.map-b');ni.value=n;ta.value=b;
+ ni.oninput=changed;ta.addEventListener('input',()=>{grow(ta);changed()});
+ d.querySelector('.map-x').onclick=()=>{if(ta.value.trim()&&!confirm('이 맵 칸에 적은 내용을 지울까요?'))return;d.remove();changed()};
+ box.insertBefore(d,box.querySelector('.addmap'));requestAnimationFrame(()=>grow(ta));if(focus){ni.focus();d.scrollIntoView({behavior:'smooth',block:'start'})}}
+async function addIdea(g,inp){const t=inp.value.replace(/\s+/g,' ').replace(/\|/g,'/').trim().slice(0,120);if(!t)return;inp.disabled=true;
+ try{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await commit(d=>{d.ideas=d.ideas||[];if(!d.ideas.some(x=>x.id===id))d.ideas.push({id,game:g.id,text:t,updated:now()})},'휴대폰 아이디어: '+t);render();const n=document.querySelector(`[data-idea="${data.games.indexOf(data.games.find(x=>x.id===g.id))}"]`);if(n)n.focus()}
+ catch(e){inp.disabled=false;alert(e.message)}}
 function changed(){count();clearTimeout(timer);setSt('쓰는 중','busy');timer=setTimeout(save,1200)}
 function showEd(){$('#ed').classList.remove('hide');document.body.style.overflow='hidden';count();setSt('자동 저장')}
 const MARK=/^(\s*)(☐ |☑ |• )?/;
 function lineRange(ta){const v=ta.value,p=ta.selectionStart,s=v.lastIndexOf('\n',p-1)+1;let e=v.indexOf('\n',p);if(e<0)e=v.length;return[s,e]}
-function setMark(kind){const ta=$('#tx'),v=ta.value,[s,e]=lineRange(ta),m=v.slice(s,e).match(MARK),ind=m[1],p=m[2]||'';
+function setMark(kind){const ta=(edit&&edit.multi?curTA:$('#tx'));if(!ta)return;const v=ta.value,[s,e]=lineRange(ta),m=v.slice(s,e).match(MARK),ind=m[1],p=m[2]||'';
  const np=kind==='check'?(p==='☐ '?'☑ ':p==='☑ '?'':'☐ '):(p==='• '?'':'• ');
  const a=s+ind.length,caret=ta.selectionStart;ta.value=v.slice(0,a)+np+v.slice(a+p.length);
- const c=Math.max(a+np.length,caret+np.length-p.length);ta.setSelectionRange(c,c);ta.focus();changed()}
+ const c=Math.max(a+np.length,caret+np.length-p.length);ta.setSelectionRange(c,c);ta.focus();if(ta.classList.contains('map-b'))grow(ta);changed()}
 $('#bCheck').onmousedown=$('#bDot').onmousedown=e=>e.preventDefault();
 $('#bCheck').onclick=()=>setMark('check');$('#bDot').onclick=()=>setMark('dot');
-$('#tx').addEventListener('beforeinput',e=>{if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
+$('#ed').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')curTA=e.target});
+$('#ed').addEventListener('beforeinput',e=>{if(e.target.tagName!=='TEXTAREA')return;if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
  const ta=e.target,v=ta.value,[s]=lineRange(ta),p=ta.selectionStart,line=v.slice(s,p),m=line.match(MARK);if(!m[2])return;
  e.preventDefault();
  if(!line.slice(m[0].length).trim()){ta.value=v.slice(0,s)+v.slice(s+m[0].length);ta.setSelectionRange(s,s)}
  else{const ins='\n'+m[1]+(m[2]==='☑ '?'☐ ':m[2]);ta.value=v.slice(0,p)+ins+v.slice(ta.selectionEnd);ta.setSelectionRange(p+ins.length,p+ins.length)}
  changed()});
-$('#tx').addEventListener('click',e=>{const ta=e.target;if(ta.selectionStart!==ta.selectionEnd)return;const[s,en]=lineRange(ta),m=ta.value.slice(s,en).match(MARK);
+$('#ed').addEventListener('click',e=>{const ta=e.target;if(ta.tagName!=='TEXTAREA')return;curTA=ta;if(ta.selectionStart!==ta.selectionEnd)return;const[s,en]=lineRange(ta),m=ta.value.slice(s,en).match(MARK);
  if((m[2]==='☐ '||m[2]==='☑ ')&&ta.selectionStart-s<=m[1].length+1){setMark('check');ta.setSelectionRange(en,en)}});
 $('#tx').oninput=changed;$('#nt').oninput=changed;
 $('#nt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const t=$('#tx');t.focus();t.setSelectionRange(0,0)}});
-function openItem(g,it){const m=memoOf(g.id,it.title);edit={kind:'memo',g,it,v:m?m.text:''};
+function setMulti(on){$('#ed').classList.toggle('multi',on);$('#tx').classList.toggle('hide',on);$('#maps').classList.toggle('hide',!on);if(!on)$('#maps').innerHTML=''}
+function openItem(g,it){const m=memoOf(g.id,it.title),multi=MULTI.test(it.title);edit={kind:'memo',g,it,multi,v:m?m.text:''};setMulti(multi);
+ if(multi){$('#maps').innerHTML='<button class="addmap"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>맵 추가</button>';$('#maps .addmap').onclick=()=>{addMap('','',true);changed()};splitMaps(m?m.text:'').forEach(x=>addMap(x.n,x.b,false));edit.v=body()}
  $('#ctx').textContent=g.title;$('#nt').value=it.title;$('#nt').readOnly=true;$('#hint').textContent=(it.sub?it.sub+' — ':'')+'여기에 쓴 내용은 작업할 때 Claude가 그대로 반영해요.';$('#hint').classList.remove('hide');
- $('#tx').value=m?m.text:'';$('#tx').placeholder='예) 이 맵에서는 이런 일이 일어났으면 좋겠어';showEd();$('#tx').focus()}
-function openNote(m){edit={kind:'note',m,v:(m.title||'')+'\n'+(m.body||'')};
+ $('#tx').value=m?m.text:'';$('#tx').placeholder='예) 이 맵에서는 이런 일이 일어났으면 좋겠어';if(multi)$('#hint').textContent='맵 하나에 칸 하나씩, 크게 쭉쭉 써 주세요. 노트북에서 Claude가 기획서 표로 정리해요.';showEd();if(!multi)$('#tx').focus()}
+function openNote(m){edit={kind:'note',m,v:(m.title||'')+'\n'+(m.body||'')};setMulti(false);
  $('#ctx').textContent=m.id?(m.cat?m.cat+' · ':'')+ago(m.updated)+' 고침':(m.cat?m.cat+' · ':'')+'새 메모';$('#nt').readOnly=false;$('#nt').value=m.title||'';$('#hint').classList.add('hide');
  $('#tx').value=m.body||'';$('#tx').placeholder='여기에 쓰세요';showEd();(m.id?$('#tx'):$('#nt')).focus()}
-async function save(){if(!edit)return;if(saving){pend=true;return}clearTimeout(timer);const cur=edit.kind==='memo'?$('#tx').value:$('#nt').value+'\n'+$('#tx').value;if(cur===edit.v){setSt('저장됨','ok');return}
+async function save(){if(!edit)return;if(saving){pend=true;return}clearTimeout(timer);const cur=edit.kind==='memo'?body():$('#nt').value+'\n'+$('#tx').value;if(cur===edit.v){setSt('저장됨','ok');return}
  saving=true;setSt('저장 중','busy');try{
- if(edit.kind==='memo'){const g=edit.g.id,t=edit.it.title,v=$('#tx').value;
+ if(edit.kind==='memo'){const g=edit.g.id,t=edit.it.title,v=body();
   await commit(d=>{let m=d.memos.find(x=>x.game===g&&x.title===t);if(!m){m={game:g,title:t};d.memos.push(m)}m.text=v;m.updated=now()},'휴대폰: '+t)}
  else{if(!edit.m.id)edit.m.id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const id=edit.m.id,ti=$('#nt').value,bo=$('#tx').value,c=edit.m.cat||'';
