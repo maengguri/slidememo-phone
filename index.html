@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>SlideMemo</title>
+<style>
+:root{--bg:#1C1D21;--card:#24262B;--line:#33363C;--fg:#E8E9EC;--sub:#9095A0;--acc:#8AB4F8;--ok:#43B047}
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 10px}.tabs{display:flex;gap:8px}
+.tab{flex:1;min-width:0;padding:10px;border-radius:12px;border:0;background:var(--card);color:var(--sub);font-size:15px;font-weight:600}
+.tab.on{background:var(--fg);color:#18191C}
+main{padding:12px 14px 120px}.card{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;background:none;border:0;color:var(--fg);font-size:16px;text-align:left;padding:10px 4px}.row>span:not(.dot):not(.pen){flex:1;min-width:0;overflow-wrap:anywhere}
+.sub{color:var(--sub);font-size:13px}.ch{font-weight:700}.dot{width:18px;height:18px;border-radius:50%;border:2px solid #4A4D55;flex:none;display:grid;place-items:center;font-size:11px}
+.dot.done{background:var(--ok);border-color:var(--ok)}.pen{color:var(--acc);font-size:12px;margin-left:auto}
+textarea,input{width:100%;background:#2B2E34;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.55 inherit;font-family:inherit}
+textarea{min-height:45vh;resize:vertical}input{margin-bottom:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px}
+.btn{flex:1;padding:13px;border-radius:12px;border:0;font-size:16px;font-weight:700;background:var(--acc);color:#14161A}.btn.gray{background:var(--card);color:var(--fg)}
+.msg{color:var(--sub);font-size:13px;margin:6px 2px}.hide{display:none}
+</style></head><body>
+<header><h1 id="ttl">SlideMemo</h1><div class="tabs" id="tabs"><button class="tab on" data-t="games">게임 할 일 메모</button><button class="tab" data-t="memos">메모</button></div></header>
+<main id="main"></main>
+<div class="bar hide" id="bar"><button class="btn gray" id="back">목록</button><button class="btn" id="save">저장</button></div>
+<script>
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json';
+let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab='games',edit=null,timer=null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=32768)r+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(r)};
+const H=()=>({'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'});
+const now=()=>new Date().toISOString();
+async function fetchData(){const r=await fetch(API+'?t='+Date.now(),{headers:H(),cache:'no-store'});
+ if(r.status===401||r.status===403)throw new Error('토큰이 맞지 않거나 기간이 끝났어요');
+ if(r.status===404)throw new Error('아직 메모가 없어요. 노트북 위젯을 한 번 켜 주세요 (또는 토큰의 저장소 선택 확인)');
+ if(!r.ok)throw new Error('오류 '+r.status);
+ const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted'])data[k]=data[k]||[]}
+async function commit(apply,msg){for(let k=0;k<3;k++){apply(data);data.hash='';
+  const r=await fetch(API,{method:'PUT',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(JSON.stringify(data,null,1)),sha})});
+  if(r.ok){sha=(await r.json()).content.sha;return}
+  if(r.status===409||r.status===422){await fetchData();continue}
+  throw new Error('오류 '+r.status)}throw new Error('다시 시도해 주세요')}
+function askTok(m){$('#tabs').classList.add('hide');$('#bar').classList.add('hide');$('#main').innerHTML=`<div class="card"><p>노트북 위젯의 <b>어디서나 쓰기</b> 설정 때 만든 GitHub 토큰을 붙여넣으세요.<br><span class="sub">토큰은 이 휴대폰 브라우저에만 저장돼요.</span></p><input id="tk" type="password" autocomplete="off" placeholder="github_pat_..."><button class="btn" id="go" style="width:100%">연결</button><p class="msg">${esc(m||'')}</p></div>`;$('#go').onclick=()=>{tok=$('#tk').value.trim();localStorage.setItem('sm_tok',tok);load()}}
+async function load(){try{$('#main').innerHTML='<p class="msg">불러오는 중…</p>';await fetchData();$('#tabs').classList.remove('hide');render()}catch(e){askTok(e.message)}}
+const memoOf=(g,t)=>data.memos.find(m=>m.game===g&&m.title===t);
+function render(){edit=null;$('#bar').classList.add('hide');$('#ttl').textContent='SlideMemo';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ let h=data.pushed?`<p class="msg" style="margin:0 2px 10px">노트북과 마지막으로 맞춘 때: ${esc(new Date(data.pushed).toLocaleString('ko-KR'))}</p>`:'';
+ if(tab==='games'){if(!data.games.length)h+='<div class="card sub">아직 게임이 없어요. 노트북 위젯의 GAME START로 만들어 주세요.</div>';
+  data.games.forEach((g,gi)=>{h+=`<div class="card"><div class="ch" style="font-size:18px">${esc(g.title)}</div><div class="sub">지금 할 일: ${esc(g.next||'완료')}</div>`;
+   g.chapters.forEach((c,ci)=>{const ss=sessionStorage.getItem('o'+gi+'_'+ci);const open=ss==='1'||(!ss&&c.items.some(i=>i.title===g.next));
+    const nd=c.items.filter(i=>i.done).length;
+    h+=`<button class="row ch" data-o="${gi}_${ci}" data-open="${open?1:0}"><span>${esc(c.name)}</span><span class="sub" style="flex:none">${nd}/${c.items.length} ${open?'▴':'▾'}</span></button>`;
+    if(open)c.items.forEach((it,ii)=>{const m=memoOf(g.id,it.title);h+=`<button class="row" data-i="${gi}_${ci}_${ii}"><span class="dot ${it.done?'done':''}">${it.done?'✓':''}</span><span>${esc(it.title)}<br><span class="sub">${esc(it.sub)}</span></span>${m&&m.text?'<span class="pen">✎</span>':''}</button>`})});
+   h+='</div>'})}
+ else{h+='<button class="btn" id="new" style="width:100%;margin-bottom:10px">+ 새 메모</button>';
+  data.notes.filter(m=>!data.deleted.includes(m.id)).sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).forEach(m=>{h+=`<button class="row card" data-m="${esc(m.id)}"><span><b>${esc(m.title||'(제목 없음)')}</b><br><span class="sub">${esc((m.body||'').split('\n').find(x=>x.trim())||'')}</span></span></button>`})}
+ $('#main').innerHTML=h;
+ document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{sessionStorage.setItem('o'+b.dataset.o,b.dataset.open==='1'?'0':'1');render()});
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const[g,c,i]=b.dataset.i.split('_').map(Number);openItem(data.games[g],data.games[g].chapters[c].items[i])});
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openNote(data.notes.find(x=>x.id===b.dataset.m)));
+ const nb=$('#new');if(nb)nb.onclick=()=>openNote({id:'',title:'',body:''});}
+function wire(){const f=()=>{clearTimeout(timer);$('#st').textContent='저장 대기…';timer=setTimeout(save,1500)};document.querySelectorAll('#tx,#nt').forEach(x=>x.oninput=f)}
+function openItem(g,it){const m=memoOf(g.id,it.title);edit={kind:'memo',g,it,v:m?m.text:''};$('#ttl').textContent=it.title;
+ $('#main').innerHTML=`<div class="sub" style="margin:0 2px 8px">${esc(g.title)} · ${esc(it.sub)}</div><textarea id="tx" placeholder="이 항목에 원하는 내용을 쓰세요. 작업할 때 Claude가 그대로 반영해요.">${esc(m?m.text:'')}</textarea><p class="msg" id="st">쓰는 대로 자동 저장돼요</p>`;
+ $('#bar').classList.remove('hide');$('#tx').focus();wire()}
+function openNote(m){edit={kind:'note',m,v:(m.title||'')+'\n'+(m.body||'')};$('#ttl').textContent=m.title||'새 메모';
+ $('#main').innerHTML=`<input id="nt" placeholder="제목" value="${esc(m.title)}"><textarea id="tx" placeholder="내용">${esc(m.body)}</textarea><p class="msg" id="st">쓰는 대로 자동 저장돼요</p>`;
+ $('#bar').classList.remove('hide');wire()}
+let saving=false;
+async function save(){if(!edit||saving)return;clearTimeout(timer);const st=$('#st');const cur=edit.kind==='memo'?$('#tx').value:$('#nt').value+'\n'+$('#tx').value;if(cur===edit.v)return;saving=true;try{
+ if(edit.kind==='memo'){const g=edit.g.id,t=edit.it.title,v=$('#tx').value;
+  await commit(d=>{let m=d.memos.find(x=>x.game===g&&x.title===t);if(!m){m={game:g,title:t};d.memos.push(m)}m.text=v;m.updated=now()},'휴대폰: '+t)}
+ else{if(!edit.m.id)edit.m.id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const id=edit.m.id,ti=$('#nt').value,bo=$('#tx').value;
+  await commit(d=>{let n=d.notes.find(x=>x.id===id);if(!n){n={id,cat:''};d.notes.unshift(n)}n.title=ti;n.body=bo;n.updated=now()},'휴대폰: '+(ti||'메모'));
+  edit.m=data.notes.find(x=>x.id===id)||edit.m}
+ edit.v=cur;if(st)st.textContent='저장했어요 ✓ (노트북 위젯이 켜지면 자동으로 들어가요)'}catch(e){if(st)st.textContent='저장 못 했어요: '+e.message}finally{saving=false}}
+$('#save').onclick=save;$('#back').onclick=async()=>{await save();render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+tok?load():askTok();
+</script></body></html>
