@@ -204,6 +204,31 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .tools .cnt{margin-left:auto;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 /* 처음 */
 .pe-edit{display:flex;justify-content:flex-end;margin:2px 0 4px}
+.dump{display:block;width:100%;text-align:left;margin:14px 0 4px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--rule)}
+.dump .dh{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+.dump .dp{display:block;margin-top:6px;font-size:15px;line-height:1.55;color:var(--ink);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dump .dp.ph{color:var(--ink3)}
+.dump-row{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.dump-go{flex:none;white-space:nowrap;padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px}
+.dump-row small{font-size:12.5px;color:var(--ink3);line-height:1.45}
+.org{margin:6px 2px 0;font-size:12.5px;color:var(--ink3);line-height:1.5}
+.org b{color:var(--ink2);font-weight:650}
+.pc{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin:14px 0}
+.pv-body .pc h3{font-size:17px;font-weight:750;margin:0 0 6px}
+.pc .kv{display:grid;grid-template-columns:96px 1fr;gap:10px;margin-top:7px;font-size:14.5px;line-height:1.55}
+.pc .kv span{color:var(--ink3);font-size:13px}
+.pc .sub{margin:12px 0 2px;font-size:12.5px;font-weight:700;color:var(--pen)}
+.pc .row{border-left:2px solid var(--rule);padding:1px 0 1px 12px;margin-top:10px;font-size:14px;line-height:1.55}
+.pc .row b{display:block;font-size:14.5px}
+.pc .row i{font-style:normal;color:var(--ink3)}
+.pv-body .pc p{margin:6px 0 0;font-size:14.5px;line-height:1.6}
+.ph1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:4px 0 0}
+.pone{font-size:16px;line-height:1.55;color:var(--ink2);margin:8px 0 0}
+.pfacts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.pfacts div{background:var(--rule2);border-radius:10px;padding:8px 12px;font-size:14px}
+.pfacts small{display:block;font-size:11.5px;color:var(--ink3)}
+.pbar{height:3px;background:var(--rule);border-radius:2px;margin:18px 0 0;overflow:hidden}.pbar i{display:block;height:100%;background:var(--pen)}
+.pemp{font-size:12.5px;color:var(--ink3);margin:8px 0 0;line-height:1.5}
 .pe-edit button{font-size:13.5px;font-weight:650;color:var(--ink2);padding:6px 2px;display:inline-flex;align-items:center;gap:5px}
 .pe-top{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 4px;border-bottom:1px solid var(--rule)}
 .pe-top b{flex:1;font-size:16px}
@@ -273,7 +298,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='1A9D63DCB7';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='F6C9C4F4F9';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -288,7 +313,7 @@ async function fetchData(){const r=await fetch(API+'?t='+Date.now(),{headers:H()
  if(r.status===401||r.status===403)throw new Error('토큰이 맞지 않거나 기간이 끝났어요. 새 토큰을 넣어 주세요.');
  if(r.status===404)throw new Error('아직 메모가 없어요. 노트북 위젯을 한 번 켜 주세요.');
  if(!r.ok)throw new Error('연결하지 못했어요 ('+r.status+'). 잠시 뒤 다시 해 주세요.');
- const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted','cats','ideas'])data[k]=data[k]||[];
+ const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));for(const k of['notes','memos','games','deleted','cats','ideas','jobs'])data[k]=data[k]||[];
  if(data.pv&&data.pv!==PV&&sessionStorage.getItem('sm_rl')!==data.pv){sessionStorage.setItem('sm_rl',data.pv);location.replace(location.pathname+'?v='+data.pv);await new Promise(()=>{})}}
 async function commit(apply,msg){for(let k=0;k<3;k++){apply(data);data.hash='';
   const r=await fetch(API,{method:'PUT',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(JSON.stringify(data)),sha})});
@@ -324,6 +349,12 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
    h+=`<section class="game"><div class="gh"><h2>${esc(g.title)}</h2><button class="plan-link" data-plan="${gi}">기획서<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
    if(g.react){const r=g.react;h+=`<button class="rx" data-react="${gi}"><span class="rh">출시 반응 · ${esc(r.at)}</span><span class="rs"><span><small>지금</small><b>${num(r.playing)}명</b></span><span><small>하루 방문</small><b>${r.day>=0?'+'+num(r.day):num(r.visits)}</b></span><span><small>좋아요</small><b>${r.like>=0?r.like+'%':'-'}</b></span></span>${(r.good||[]).map(q=>`<q>${esc(q)}</q>`).join('')}</button>`}
    h+=`<div class="prog"><div class="line"><i style="width:${pct}%"></i></div>${nd} / ${all.length}</div>`;
+   {const dm=memoOf(g.id,'__막적기'),dt=dm?dm.text:'',jw=data.jobs.some(x=>x.game===g.id);
+    h+=`<button class="dump" data-dump="${gi}"><span class="dh">막 적기</span><span class="dp${dt?'':' ph'}">${dt?esc(dt):'생각나는 대로 줄줄 적어요. 나중에 Claude가 조사해서 기획서 · 할 일로 나눠 넣어요'}</span></button>`;
+    if(g.orgBusy)h+=`<div class="dump-row"><small>노트북에서 Claude가 정리하는 중이에요…</small></div>`;
+    else if(jw)h+=`<div class="dump-row"><small>정리 부탁을 보냈어요. 노트북 위젯이 켜지면 Claude가 정리해요</small></div>`;
+    else if(dt)h+=`<div class="dump-row"><button class="dump-go" data-org="${gi}">Claude로 정리 부탁</button><small>조사 · 정리해서 기획서와 할 일에 나눠 넣어요</small></div>`;
+    if(g.org&&g.org.items&&g.org.items.length)h+=`<div class="org"><b>최근 정리 · ${esc(g.org.when)}</b><br>${g.org.items.map(x=>'· '+esc(x)).join('<br>')}</div>`}
    h+=`<div class="pe-edit"><button data-pe="${gi}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>목차 편집</button></div>`;
    g.chapters.forEach((c,ci)=>{const k='o'+gi+'_'+ci,ss=sessionStorage.getItem(k),open=ss==='1'||(!ss&&c.items.some(i=>i.title===g.next));const cd=c.items.filter(i=>i.done).length;
     const keep=KEEP.test(c.name),wait=keep?data.ideas.filter(x=>x.game===g.id&&!c.items.some(i=>i.title===x.text)):[];
@@ -343,6 +374,9 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{sessionStorage.setItem(b.dataset.o,b.dataset.open==='1'?'0':'1');render()});
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPlan(data.games[+b.dataset.plan]));
  document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>openPE(data.games[+b.dataset.pe]));
+ document.querySelectorAll('[data-dump]').forEach(b=>b.onclick=()=>openItem(data.games[+b.dataset.dump],{title:'__막적기',sub:''}));
+ document.querySelectorAll('[data-org]').forEach(b=>b.onclick=async()=>{const g=data.games[+b.dataset.org];b.disabled=true;const id='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  try{await commit(d=>{d.jobs=d.jobs||[];d.jobs.push({id,game:g.id,kind:'organize',at:now()})},'휴대폰: 정리 부탁');render()}catch(e){b.disabled=false;alert('보내지 못했어요. 인터넷 연결을 확인해 주세요.')}});
  document.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{const g=data.games[+b.dataset.react];alert(g.react?'자세한 그래프와 홍보 효과는 노트북 위젯의 [출시 반응]에서 볼 수 있어요.':'출시 후 노트북 위젯의 [출시 반응]에서 게임 주소를 연결하면 여기에 숫자가 보여요.')});
  document.querySelectorAll('[data-idea]').forEach(inp=>{const go=()=>addIdea(data.games[+inp.dataset.idea],inp);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};document.querySelector(`[data-ideab="${inp.dataset.idea}"]`).onclick=go});
  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const[g,c,i]=b.dataset.i.split('_').map(Number);openItem(data.games[g],data.games[g].chapters[c].items[i])});
@@ -387,8 +421,9 @@ $('#nt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.pr
 function setMulti(on){$('#ed').classList.toggle('multi',on);$('#tx').classList.toggle('hide',on);$('#maps').classList.toggle('hide',!on);if(!on)$('#maps').innerHTML=''}
 function openItem(g,it){const m=memoOf(g.id,it.title),multi=MULTI.test(it.title);edit={kind:'memo',g,it,multi,v:m?m.text:''};setMulti(multi);
  if(multi){$('#maps').innerHTML='<button class="addmap"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>맵 추가</button>';$('#maps .addmap').onclick=()=>{addMap('','',true);changed()};splitMaps(m?m.text:'').forEach(x=>addMap(x.n,x.b,false));edit.v=body()}
- $('#ctx').textContent=g.title;$('#nt').value=it.title;$('#nt').readOnly=true;$('#hint').textContent=(it.sub?it.sub+' — ':'')+'여기에 쓴 내용은 작업할 때 Claude가 그대로 반영해요.';$('#hint').classList.remove('hide');
- $('#tx').value=m?m.text:'';$('#tx').placeholder='예) 이 맵에서는 이런 일이 일어났으면 좋겠어';if(multi)$('#hint').textContent='맵 하나에 칸 하나씩, 크게 쭉쭉 써 주세요. 노트북에서 Claude가 기획서 표로 정리해요.';showEd();if(!multi)$('#tx').focus()}
+ const dump=it.title==='__막적기';
+ $('#ctx').textContent=g.title;$('#nt').value=dump?'막 적기':it.title;$('#nt').readOnly=true;$('#hint').textContent=dump?'생각나는 대로 쭉 적어요. 다 적고 [Claude로 정리 부탁]을 누르면 노트북에서 조사해서 기획서 · 할 일에 나눠 넣어요.':(it.sub?it.sub+' — ':'')+'여기에 쓴 내용은 작업할 때 Claude가 그대로 반영해요.';$('#hint').classList.remove('hide');
+ $('#tx').value=m?m.text:'';$('#tx').placeholder=dump?'아이디어 · 설정 · 하고 싶은 것 · 참고할 것 아무거나':'예) 이 맵에서는 이런 일이 일어났으면 좋겠어';if(multi)$('#hint').textContent='맵 하나에 칸 하나씩, 크게 쭉쭉 써 주세요. 노트북에서 Claude가 기획서 표로 정리해요.';showEd();if(!multi)$('#tx').focus()}
 function openNote(m){edit={kind:'note',m,v:(m.title||'')+'\n'+(m.body||'')};setMulti(false);
  $('#ctx').textContent=m.id?(m.cat?m.cat+' · ':'')+ago(m.updated)+' 고침':(m.cat?m.cat+' · ':'')+'새 메모';$('#nt').readOnly=false;$('#nt').value=m.title||'';$('#hint').classList.add('hide');
  $('#tx').value=m.body||'';$('#tx').placeholder='여기에 쓰세요';showEd();(m.id?$('#tx'):$('#nt')).focus()}
@@ -475,7 +510,31 @@ function md2html(md){const L=(md||'').split(/\r?\n/);let h='',i=0,ul=false;const
   else{end();h+=`<p>${inl(l)}</p>`}
   i++}
  end();return h}
-function openPlan(g){$('#pvCtx').textContent=g.title;$('#pvBody').innerHTML=g.plan?md2html(g.plan):'<div class="pv-empty">아직 기획서가 없어요.<br>노트북 위젯의 <b>기획서 채우기</b>로 만들어 주세요.</div>';$('#pvBody').scrollTop=0;$('#pv').classList.remove('hide');document.body.style.overflow='hidden'}
+function planCards(md,name){const L=(md||'').split(/\r?\n/),secs=[];let cur=null;
+ for(const l of L){let m;if(m=l.match(/^##\s+(.+)$/)){cur={t:m[1].trim().replace(/^\d+\.\s*/,''),l:[]};secs.push(cur)}else if(cur)cur.l.push(l)}
+ const blocks=ls=>{const o=[];let i=0;while(i<ls.length){const t=ls[i].trim();
+   if(/^\|/.test(t)){const rows=[];while(i<ls.length&&/^\|/.test(ls[i].trim()))rows.push(ls[i++].trim());const R=rows.filter(r=>!/^\|[\s:\-|]+\|$/.test(r)).map(r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim().replace(/<br\s*\/?>/g,' / ')));
+    if(R.length<2)continue;const H=R[0].map(x=>x.replace(/\*\*/g,''));R.slice(1).forEach(c=>{const rest=c.slice(1).filter(Boolean);if(!rest.length)return;
+     if(H.length===2)o.push({k:'kv',a:c[0].replace(/\*\*/g,''),b:c[1]});else o.push({k:'row',h:/^\d+$/.test(c[0])&&H[0]?H[0]+' '+c[0]:c[0],p:c.slice(1).map((v,j)=>v?[H[j+1]||'',v]:null).filter(Boolean)})});continue}
+   i++;if(!t||/^>|^<!--|^(---+|\*\*\*+)$|^```/.test(t))continue;let m;
+   if(m=t.match(/^###\s+(.+)$/)||t.match(/^\*\*([^*]+)\*\*$/)){o.push({k:'sub',t:m[1]});continue}
+   if(m=t.match(/^[-*]\s+(?:\[[ xX]\]\s*)?(.*)$/)){const b=m[1].trim();let n;
+    if(n=b.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/)){if(n[2].trim())o.push({k:'kv',a:n[1].replace(/:$/,''),b:n[2]});continue}
+    if(n=b.match(/^([^:：]{1,24})[:：]\s*(.*)$/)){if(n[2].trim())o.push({k:'kv',a:n[1],b:n[2]});continue}
+    if(b)o.push({k:'li',t:b});continue}
+   o.push({k:'p',t})}
+  return o.filter((b,j)=>!(b.k==='sub'&&(j+1>=o.length||o[j+1].k==='sub')))};
+ let hero=null,log=null;const full=[],emp=[];
+ secs.forEach(s=>{const b=blocks(s.l);if(/바뀐 기록/.test(s.t))log=b;else if(/한눈에/.test(s.t))hero=b;else if(b.length)full.push({t:s.t,b});else emp.push(s.t)});
+ let one='',facts=[];(hero||[]).forEach(b=>{if(b.k==='kv'&&/한 줄/.test(b.a))one=b.b;else if(b.k==='kv')facts.push(b)});
+ let h=`<div class="ph1">${esc(name)}</div>`;if(one)h+=`<div class="pone">${inl(one)}</div>`;
+ if(facts.length)h+='<div class="pfacts">'+facts.map(f=>`<div><small>${esc(f.a)}</small>${inl(f.b)}</div>`).join('')+'</div>';
+ const tot=full.length+emp.length;if(tot)h+=`<div class="pbar"><i style="width:${full.length*100/tot}%"></i></div><div class="pemp">채운 칸 ${full.length} / ${tot}${emp.length?' · 아직 비어 있는 칸: '+emp.map(esc).join(', '):''}</div>`;
+ full.forEach(s=>{h+=`<div class="pc"><h3>${esc(s.t)}</h3>`+s.b.map(b=>b.k==='sub'?`<div class="sub">${esc(b.t)}</div>`:b.k==='kv'?`<div class="kv"><span>${esc(b.a)}</span><div>${inl(b.b)}</div></div>`:b.k==='row'?`<div class="row">${b.h?`<b>${inl(b.h)}</b>`:''}${b.p.map(x=>`<div>${x[0]?`<i>${esc(x[0])}</i> `:''}${inl(x[1])}</div>`).join('')}</div>`:b.k==='li'?`<p>· ${inl(b.t)}</p>`:`<p>${inl(b.t)}</p>`).join('')+'</div>'});
+ if(!full.length&&!one)h+='<div class="pv-empty">아직 채운 칸이 없어요.<br><b>막 적기</b>에 생각을 적고 정리를 부탁해 보세요.</div>';
+ if(log&&log.length)h+='<div class="pemp" style="margin-top:22px"><b>바뀐 기록</b><br>'+log.slice(-6).map(b=>esc(b.k==='kv'?b.a+': '+b.b:b.t)).join('<br>')+'</div>';
+ return h}
+function openPlan(g){$('#pvCtx').textContent=g.title;$('#pvBody').innerHTML=g.plan?planCards(g.plan,g.title):'<div class="pv-empty">아직 기획서가 없어요.<br>노트북 위젯의 <b>기획서 채우기</b>로 만들어 주세요.</div>';$('#pvBody').scrollTop=0;$('#pv').classList.remove('hide');document.body.style.overflow='hidden'}
 $('#pvBack').onclick=()=>{$('#pv').classList.add('hide');document.body.style.overflow=''};
 $('#fab').onclick=()=>openNote({id:'',title:'',body:'',cat});
 $('#refresh').onclick=async()=>{$('#sync').textContent='…';await load()};
