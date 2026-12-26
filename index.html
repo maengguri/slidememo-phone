@@ -236,6 +236,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .srow{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.srow .search{flex:1;min-width:0;margin:0}
 .lnk{flex:none;height:40px;padding:0 13px;border-radius:12px;border:1px solid var(--rule);color:var(--ink2);font-size:13.5px;font-weight:650;white-space:nowrap}
 .ed-hint a{color:var(--pen);font-weight:650;text-decoration:none}
+.refs{margin-left:14px;border:1px solid var(--rule);border-radius:9px;background:var(--sheet);color:var(--ink2);font:inherit;font-size:13.5px;padding:5px 8px;max-width:60vw}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;max-width:86vw;padding:11px 16px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
 .pe-save{padding:8px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14.5px}
 .pe-c{margin:12px 0;padding:10px 12px 12px;border-radius:14px;background:var(--paper);border:1px solid var(--rule)}
@@ -302,7 +303,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='C11F3324B3';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='45DD96FD8B';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -386,7 +387,7 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
    h+=`<section class="game"><div class="gh"><h2>${esc(g.title)}</h2><button class="plan-link" data-plan="${gi}">기획서<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
    if(g.react){const r=g.react;h+=`<button class="rx" data-react="${gi}"><span class="rh">출시 반응 · ${esc(r.at)}</span><span class="rs"><span><small>지금</small><b>${num(r.playing)}명</b></span><span><small>하루 방문</small><b>${r.day>=0?'+'+num(r.day):num(r.visits)}</b></span><span><small>좋아요</small><b>${r.like>=0?r.like+'%':'-'}</b></span></span>${(r.good||[]).map(q=>`<q>${esc(q)}</q>`).join('')}</button>`}
    h+=`<div class="prog"><div class="line"><i style="width:${pct}%"></i></div>${nd} / ${all.length}</div>`;
-   {const dm=memoOf(g.id,'__막적기'),dt=dm?dm.text:'',jw=data.jobs.some(x=>x.game===g.id);
+   {const dm=memoOf(g.id,'__막적기'),dt=dm?dm.text:'',jw=data.jobs.some(x=>x.game===g.id&&x.kind==='organize');
     h+=`<button class="dump" data-dump="${gi}"><span class="dh">막 적기</span><span class="dp${dt?'':' ph'}">${dt?esc(dt):'생각나는 대로 줄줄 적어요. 나중에 Claude가 조사해서 기획서 · 할 일로 나눠 넣어요'}</span></button>`;
     if(g.orgBusy)h+=`<div class="dump-row"><small>노트북에서 Claude가 정리하는 중이에요…</small></div>`;
     else if(jw)h+=`<div class="dump-row"><small>정리 부탁을 보냈어요. 노트북 위젯이 켜지면 Claude가 정리해요</small></div>`;
@@ -464,7 +465,10 @@ function openItem(g,it){const m=memoOf(g.id,it.title),multi=MULTI.test(it.title)
  $('#tx').value=m?m.text:'';$('#tx').placeholder=dump?'아이디어 · 설정 · 하고 싶은 것 · 참고할 것 아무거나':'예) 이 맵에서는 이런 일이 일어났으면 좋겠어';if(multi)$('#hint').textContent='맵 하나에 칸 하나씩, 크게 쭉쭉 써 주세요. 노트북에서 Claude가 기획서 표로 정리해요.';showEd();if(!multi)$('#tx').focus()}
 function openNote(m){edit={kind:'note',m,v:(m.title||'')+'\n'+(m.body||'')};setMulti(false);
  $('#ctx').textContent=m.id?(m.cat?m.cat+' · ':'')+ago(m.updated)+' 고침':(m.cat?m.cat+' · ':'')+'새 메모';$('#nt').readOnly=false;$('#nt').value=m.title||'';$('#hint').classList.add('hide');
- const ln=m.id?linkIn((m.body||'').split('\n').reverse().join('\n')):'';if(ln){const a=document.createElement('a');a.href=ln;a.target='_blank';a.rel='noopener noreferrer';a.textContent=TW.test(ln)?'X에서 원문 보기 ›':'링크 열기 ›';$('#hint').replaceChildren(a);$('#hint').classList.remove('hide')}
+ const ln=m.id?linkIn((m.body||'').split('\n').reverse().join('\n')):'';if(ln){const a=document.createElement('a');a.href=ln;a.target='_blank';a.rel='noopener noreferrer';a.textContent=TW.test(ln)?'X에서 원문 보기 ›':'링크 열기 ›';$('#hint').replaceChildren(a);
+  if(data.games.length){const s=document.createElement('select');s.className='refs';s.setAttribute('aria-label','게임에 붙이기');s.innerHTML='<option value="">게임에 붙이기</option>'+data.games.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');
+   s.onchange=async()=>{const g=s.value;if(!g)return;s.disabled=true;try{await save();const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await commit(d=>{d.jobs=d.jobs||[];if(!d.jobs.some(x=>x.id===id))d.jobs.push({id,game:g,kind:'ref',note:m.id,at:now()})},'휴대폰: 참고자료로 보내기');toast('보냈어요. 컴퓨터 위젯이 켜지면 참고자료에 들어가요')}catch(e){toast('보내지 못했어요')}finally{s.disabled=false;s.value=''}};$('#hint').append(s)}
+  $('#hint').classList.remove('hide')}
  $('#tx').value=m.body||'';$('#tx').placeholder='여기에 쓰세요';showEd();if(!(ln&&TW.test(ln)))(m.id?$('#tx'):$('#nt')).focus()}
 async function save(){if(!edit)return;if(saving){pend=true;return}clearTimeout(timer);const cur=edit.kind==='memo'?body():$('#nt').value+'\n'+$('#tx').value;if(cur===edit.v){setSt('저장됨','ok');return}
  saving=true;setSt('저장 중','busy');try{
