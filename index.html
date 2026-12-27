@@ -202,6 +202,8 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .pics>div{position:relative;flex:none;width:92px;height:70px;border-radius:10px;background:var(--rule2);overflow:hidden;font-size:12px;color:var(--ink3);display:flex;align-items:center;justify-content:center}
 .pics img{width:100%;height:100%;object-fit:cover}.pics .px{position:absolute;right:0;top:0;width:32px;height:32px;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px}.pics .px i{width:20px;height:20px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font:14px/20px sans-serif;text-align:center}
 .big{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}.big img{max-width:100%;max-height:100%}
+.inst{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:var(--rule2);font-size:13px;line-height:1.5;color:var(--ink2)}.inst span{flex:1}.inst b{display:block;font-size:14px;color:var(--ink)}
+.inst button{flex:none;height:38px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font-size:14px;font-weight:650}
 .tools{display:flex;align-items:center;gap:4px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);background:var(--sheet)}
 .tools button{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink2)}
 .tools button:active{background:var(--rule2)}
@@ -308,7 +310,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='70F959E85E';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='561BD14218';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -332,6 +334,9 @@ async function commit(apply,msg){for(let k=0;k<3;k++){apply(data);data.hash='';
   throw new Error('저장하지 못했어요 ('+r.status+')')}throw new Error('다시 시도해 주세요')}
 /* 공유로 받은 링크: 먼저 이 휴대폰에 적어 두고(새로고침 · 끊김에도 안 잃게) 저장이 끝나면 지움 */
 const TW=/https?:\/\/(?:www\.|mobile\.|m\.)?(?:twitter|x|fxtwitter|vxtwitter|fixupx)\.com\/(?:i\/web|i|\w+)\/status(?:es)?\/(\d+)/i,TCAT='트위터';
+let instE=null;const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+/* 안드로이드: 진짜 앱으로 설치돼 있어야 공유 목록에 뜸 */
+const instBar=()=>isApp()||!/Android/i.test(navigator.userAgent)?'':`<div class="inst"><span><b>트위터 공유 목록에 띄우기</b>${instE?'앱으로 설치하면 X에서 바로 보낼 수 있어요':'Chrome 메뉴(⋮) → 홈 화면에 추가 → 설치를 눌러 주세요'}</span>${instE?'<button id="inst">설치</button>':''}</div>`;
 let linkBusy=false,toastT=null;const tried=new Set();
 const getQ=()=>{try{return JSON.parse(localStorage.getItem('sm_add')||'[]')}catch(e){return[]}},setQ=a=>localStorage.setItem('sm_add',JSON.stringify(a));
 function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),3200)}
@@ -383,7 +388,7 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
  let h='';
  if(tab==='memos'){
   const list=data.notes.filter(m=>!data.deleted.includes(m.id)).filter(m=>!cat||m.cat===cat).filter(m=>!q||(m.title+' '+m.body).toLowerCase().includes(q)).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
-  h+=`<div class="srow"><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="메모 찾기" value="${esc(q)}"></label><button class="lnk" id="lnk">링크 저장</button></div>`;
+  h+=`<div class="srow"><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="메모 찾기" value="${esc(q)}"></label><button class="lnk" id="lnk">링크 저장</button></div>`+instBar();
   if(!list.length)h+=`<div class="empty"><img src="icon-192.png" alt="">${q?'찾는 메모가 없어요':'아직 메모가 없어요.<br>오른쪽 아래 <b>새 메모</b>로 시작해 보세요.'}</div>`;
   list.forEach(m=>{const t=m.title||firstLine(m.body)||'제목 없음';const rest=(m.body||'').split('\n').map(x=>x.trim()).filter(x=>x&&noPic(x)).filter((x,i)=>m.title||i>0).join(' ');
    h+=`<button class="memo" data-m="${esc(m.id)}"><div class="h"><h3>${esc(t)}</h3><time>${esc(ago(m.updated))}</time></div>${rest?`<p>${esc(rest)}</p>`:''}${!cat&&m.cat?`<span class="cat">${esc(m.cat)}</span>`:''}</button>`})}
@@ -604,6 +609,9 @@ $('#refresh').onclick=async()=>{$('#sync').textContent='…';await load()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.setItem('sm_tab',tab);window.scrollTo(0,0);render()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(!edit&&data&&!linkBusy)load()});
 window.addEventListener('pagehide',save);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instE=e;if(data&&!edit&&tab==='memos')render()});
+window.addEventListener('appinstalled',()=>{instE=null;if(data&&!edit)render();toast('설치했어요. 이제 X 공유 목록에 SlideMemo가 떠요')});
+document.addEventListener('click',async e=>{if(!e.target.closest('#inst'))return;if(!instE)return;const x=instE;instE=null;x.prompt();await x.userChoice;render()});
 takeShare();window.addEventListener('hashchange',()=>{takeShare();if(data)takeLinks()});
 tok?load():askTok();
 </script></body></html>
