@@ -1,15 +1,17 @@
 {
+    "id":  "https://maengguri.github.io/slidememo-phone/",
     "name":  "SlideMemo",
     "short_name":  "SlideMemo",
-    "start_url":  "./",
-    "scope":  "./",
+    "start_url":  "https://maengguri.github.io/slidememo-phone/",
+    "scope":  "https://maengguri.github.io/slidememo-phone/",
     "display":  "standalone",
     "background_color":  "#F6F3ED",
     "theme_color":  "#F6F3ED",
     "lang":  "ko",
     "share_target":  {
-                         "action":  "./",
+                         "action":  "https://maengguri.github.io/slidememo-phone/",
                          "method":  "GET",
+                         "enctype":  "application/x-www-form-urlencoded",
                          "params":  {
                                         "title":  "st",
                                         "text":  "sx",
