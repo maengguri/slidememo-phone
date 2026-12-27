@@ -201,6 +201,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .pics{display:flex;gap:8px;overflow-x:auto;flex:none}.pics:not(:empty){padding:8px 0 10px}
 .pics>div{position:relative;flex:none;width:92px;height:70px;border-radius:10px;background:var(--rule2);overflow:hidden;font-size:12px;color:var(--ink3);display:flex;align-items:center;justify-content:center}
 .pics img{width:100%;height:100%;object-fit:cover}.pics .px{position:absolute;right:0;top:0;width:32px;height:32px;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px}.pics .px i{width:20px;height:20px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font:14px/20px sans-serif;text-align:center}
+.shr{position:fixed;inset:0;z-index:120;background:var(--sheet);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:650;padding:24px;text-align:center}
 .big{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}.big img{max-width:100%;max-height:100%}
 .inst{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:var(--rule2);font-size:13px;line-height:1.5;color:var(--ink2)}.inst span{flex:1}.inst b{display:block;font-size:14px;color:var(--ink)}
 .inst button{flex:none;height:38px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font-size:14px;font-weight:650}
@@ -310,7 +311,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='561BD14218';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='A850139552';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -342,11 +343,16 @@ const getQ=()=>{try{return JSON.parse(localStorage.getItem('sm_add')||'[]')}catc
 function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),3200)}
 function linkIn(t){const m=String(t||'').match(/https?:\/\/[^\s<>"']+/g)||[];return m.find(u=>TW.test(u))||m[0]||''}
 function queueLink(t,title){const u=linkIn(t).slice(0,1500);if(!u)return false;const a=getQ();if(!a.some(x=>x.u===u))a.push({u,t:String(title||'').slice(0,120)});setQ(a.slice(-50));return true}
+/* 공유로 열렸을 때: 저장만 하고 스스로 닫혀서 보던 앱으로 돌아감 */
+let shareEl=null,preT=null;
+function shareShow(t){if(!shareEl){shareEl=document.createElement('div');shareEl.className='shr';shareEl.setAttribute('role','status');document.body.append(shareEl);const me=shareEl;setTimeout(()=>{if(shareEl===me)shareOff()},15000)}shareEl.textContent=t}
+function shareOff(){if(shareEl){shareEl.remove();shareEl=null}}
+function shareEnd(t){if(!shareEl)return;shareShow(t);setTimeout(()=>{window.close();setTimeout(shareOff,600)},650)}
 function takeShare(){const p=new URLSearchParams(location.search),h=location.hash.match(/^#add=(.+)$/);let v='',t='';
- if(p.has('su')||p.has('sx')||p.has('st')){v=[p.get('su'),p.get('sx'),p.get('st')].filter(Boolean).join(' ');t=p.get('st')||''}
+ if(p.has('su')||p.has('sx')||p.has('st')){v=[p.get('su'),p.get('sx'),p.get('st')].filter(Boolean).join(' ');t=p.get('st')||'';const l=linkIn(v);if(l&&tok){shareShow('저장하는 중…');if(TW.test(l))preT={u:l,p:readTweet(l,4500)}}}
  else if(h){try{v=decodeURIComponent(h[1])}catch(e){v=h[1]}}else return;
  history.replaceState(null,'',location.pathname);if(queueLink(v,t)){tab='memos';localStorage.setItem('sm_tab',tab)}else setTimeout(()=>toast('링크를 찾지 못했어요'),300)}
-async function readTweet(u){const id=u.match(TW)[1],c=new AbortController(),k=setTimeout(()=>c.abort(),9000);
+async function readTweet(u,ms){const id=u.match(TW)[1],c=new AbortController(),k=setTimeout(()=>c.abort(),ms||9000);
  try{const r=await fetch('https://publish.x.com/oembed?omit_script=1&dnt=true&lang=ko&url='+encodeURIComponent('https://x.com/i/status/'+id),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:c.signal});
   if(r.status===403||r.status===404)return{gone:true};if(!r.ok)return null;
   const j=await r.json(),d=new DOMParser().parseFromString(j.html||'','text/html'),p=d.querySelector('blockquote p');if(!p)return null;
@@ -358,20 +364,21 @@ function tweetNote(u,w){if(!w)return{title:'',body:u};if(w.gone)return{title:'X 
 async function takeLinks(){if(linkBusy||!data||!tok)return;linkBusy=true;try{
  for(let it;it=getQ()[0];){const tw=it.u.match(TW),live=n=>!data.deleted.includes(n.id),has=d=>d.notes.some(n=>live(n)&&(tw?((n.body||'').match(new RegExp(TW.source,'ig'))||[]).some(x=>x.match(TW)[1]===tw[1]):(n.body||'').includes(it.u)));
   let dup=has(data);
-  if(!dup){toast('링크를 저장하는 중…');const w=tw?await readTweet(it.u):null,c=tw?tweetNote('https://x.com/i/status/'+tw[1],w):{title:it.t&&!/^https?:/.test(it.t)?it.t:'',body:it.u},cc=tw?TCAT:'링크',id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(!dup){toast('링크를 저장하는 중…');const w=tw?await (preT&&preT.u===it.u?preT.p:readTweet(it.u)):null,c=tw?tweetNote('https://x.com/i/status/'+tw[1],w):{title:it.t&&!/^https?:/.test(it.t)?it.t:'',body:it.u},cc=tw?TCAT:'링크',id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
    await commit(d=>{if(d.notes.some(n=>n.id===id))return;if(!d.cats.includes(cc))d.cats.push(cc);d.notes.unshift({id,cat:cc,title:c.title,body:c.body,updated:now()})},'휴대폰: 링크 저장');
-   toast(tw&&!w?'링크를 저장했어요. 내용은 다음에 열 때 다시 읽어 올게요':'저장했어요 · '+cc)}
-  else toast('이미 저장한 글이에요');
+   toast(tw&&!w?'링크를 저장했어요. 내용은 다음에 열 때 다시 읽어 올게요':'저장했어요 · '+cc);shareEnd('저장했어요')}
+  else{toast('이미 저장한 글이에요');shareEnd('이미 저장한 글이에요')}
   setQ(getQ().filter(x=>x.u!==it.u));if(!edit)render()}
  /* 내용을 못 읽었던 글(링크만 있는 메모)은 다시 읽어서 채움 */
+ if(shareEl)return;
  for(const n of data.notes.filter(n=>!data.deleted.includes(n.id)&&!tried.has(n.id)&&/^\S+$/.test((n.body||'').trim())&&TW.test(n.body)).slice(0,5)){tried.add(n.id);if(edit)break;const b=n.body,w=await readTweet(b.trim());if(!w||edit)continue;const c=tweetNote(b.trim(),w);
   await commit(d=>{const x=d.notes.find(y=>y.id===n.id);if(x&&x.body===b){x.title=x.title||c.title;x.body=c.body;x.updated=now()}},'휴대폰: 글 내용 읽기');if(!edit)render()}
- }catch(e){if(getQ().length)toast('아직 저장하지 못했어요. 다음에 열 때 다시 해요')}finally{linkBusy=false}}
+ }catch(e){if(getQ().length){toast('아직 저장하지 못했어요. 다음에 열 때 다시 해요');shareEnd('인터넷이 안 돼서 다음에 열 때 저장할게요')}}finally{linkBusy=false}}
 async function pasteLink(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!linkIn(t))t=prompt('저장할 링크를 붙여넣어 주세요')||'';if(!t)return;if(queueLink(t))takeLinks();else toast('링크를 찾지 못했어요')}
 function askTok(m){['#nav','#fab','#top'].forEach(s=>$(s).classList.add('hide'));
  $('#main').innerHTML=`<div class="login"><img src="icon-192.png" alt=""><h1>SlideMemo</h1><p>노트북 위젯의 <b>어디서나 쓰기</b>에서 만든 GitHub 토큰을 넣어 주세요. 한 번만 넣으면 이 휴대폰이 기억해요.</p><input id="tk" type="password" autocomplete="off" placeholder="github_pat_로 시작하는 토큰"><button id="go">시작하기</button><div class="err">${esc(m||'')}</div></div>`;
  $('#go').onclick=()=>{tok=$('#tk').value.trim();localStorage.setItem('sm_tok',tok);load()}}
-async function load(){try{if(!data)$('#main').innerHTML='<div class="empty">불러오는 중…</div>';await fetchData();['#top','#nav'].forEach(s=>$(s).classList.remove('hide'));render();takeLinks()}catch(e){if(!data||/토큰/.test(e.message))askTok(e.message);else $('#sync').textContent='연결 안 됨'}}
+async function load(){try{if(!data)$('#main').innerHTML='<div class="empty">불러오는 중…</div>';await fetchData();['#top','#nav'].forEach(s=>$(s).classList.remove('hide'));render();takeLinks()}catch(e){const bad=/토큰/.test(e.message);if(!data||bad)askTok(e.message);else $('#sync').textContent='연결 안 됨';if(bad)shareOff();else shareEnd('인터넷이 안 돼서 다음에 열 때 저장할게요')}}
 const memoOf=(g,t)=>data.memos.find(m=>m.game===g&&m.title===t);
 const noPic=l=>!/^사진:\s*(docs|pics)\//.test(l);
 const firstLine=s=>{const a=(s||'').split('\n').map(x=>x.trim()).filter(Boolean);return a.find(noPic)||(a.length?'사진':'')};
