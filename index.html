@@ -312,7 +312,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='8082460CA1';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='4DAF0B87BE';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -412,7 +412,7 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
     h+=`<button class="dump" data-dump="${gi}"><span class="dh">막 적기</span><span class="dp${dt?'':' ph'}">${dt?esc(dt):'생각나는 대로 줄줄 적어요. 나중에 Claude가 조사해서 기획서 · 할 일로 나눠 넣어요'}</span></button>`;
     if(g.orgBusy)h+=`<div class="dump-row"><small>노트북에서 Claude가 정리하는 중이에요…</small></div>`;
     else if(jw)h+=`<div class="dump-row"><small>정리 부탁을 보냈어요. 노트북 위젯이 켜지면 Claude가 정리해요</small></div>`;
-    else if(dt)h+=`<div class="dump-row"><button class="dump-go" data-org="${gi}">Claude로 정리 부탁</button><small>조사 · 정리해서 기획서와 할 일에 나눠 넣어요</small></div>`;
+    else h+=`<div class="dump-row"><button class="dump-go" data-org="${gi}">정리하고 빠진 것 채우기</button><small>메모를 나눠 넣고, 꼭 필요한데 빠진 것도 더해요</small></div>`;
     if(g.org&&g.org.items&&g.org.items.length)h+=`<div class="org"><b>최근 정리 · ${esc(g.org.when)}</b><br>${g.org.items.map(x=>'· '+esc(x)).join('<br>')}</div>`}
    h+=`<div class="pe-edit"><button data-pe="${gi}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>목차 편집</button></div>`;
    g.chapters.forEach((c,ci)=>{const k='o'+gi+'_'+ci,ss=sessionStorage.getItem(k),open=ss==='1'||(!ss&&c.items.some(i=>i.title===g.next));const cd=c.items.filter(i=>i.done).length;
@@ -496,7 +496,7 @@ function setMulti(on){$('#ed').classList.toggle('multi',on);$('#tx').classList.t
 function openItem(g,it){const m=memoOf(g.id,it.title),multi=MULTI.test(it.title);edit={kind:'memo',g,it,multi,v:m?m.text:''};setMulti(multi);
  if(multi){$('#maps').innerHTML='<button class="addmap"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>맵 추가</button>';$('#maps .addmap').onclick=()=>{addMap('','',true);changed()};splitMaps(m?m.text:'').forEach(x=>addMap(x.n,x.b,false));edit.v=body()}
  const dump=it.title==='__막적기';
- $('#ctx').textContent=g.title;$('#nt').value=dump?'막 적기':it.title;$('#nt').readOnly=true;$('#hint').textContent=dump?'생각나는 대로 쭉 적어요. 다 적고 [Claude로 정리 부탁]을 누르면 노트북에서 조사해서 기획서 · 할 일에 나눠 넣어요.':(it.sub?it.sub+' — ':'')+'여기에 쓴 내용은 작업할 때 Claude가 그대로 반영해요.';$('#hint').classList.remove('hide');
+ $('#ctx').textContent=g.title;$('#nt').value=dump?'막 적기':it.title;$('#nt').readOnly=true;$('#hint').textContent=dump?'생각나는 대로 쭉 적어요. 다 적고 [정리하고 빠진 것 채우기]을 누르면 노트북에서 조사해서 기획서 · 할 일에 나눠 넣어요.':(it.sub?it.sub+' — ':'')+'여기에 쓴 내용은 작업할 때 Claude가 그대로 반영해요.';$('#hint').classList.remove('hide');
  $('#tx').value=m?m.text:'';$('#tx').placeholder=dump?'아이디어 · 설정 · 하고 싶은 것 · 참고할 것 아무거나':'예) 이 맵에서는 이런 일이 일어났으면 좋겠어';if(multi)$('#hint').textContent='맵 하나에 칸 하나씩, 크게 쭉쭉 써 주세요. 노트북에서 Claude가 기획서 표로 정리해요.';showEd();if(!multi)$('#tx').focus()}
 function openNote(m){edit={kind:'note',m,v:(m.title||'')+'\n'+(m.body||'')};setMulti(false);
  $('#ctx').textContent=m.id?(m.cat?m.cat+' · ':'')+ago(m.updated)+' 고침':(m.cat?m.cat+' · ':'')+'새 메모';$('#nt').readOnly=false;$('#nt').value=m.title||'';$('#hint').classList.add('hide');
@@ -521,6 +521,8 @@ const SV=(p)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" strok
 const CHS=[
  [/준비/,'step','<path d="M5 21V4h11l-2 4 2 4H5"/>','',''],
  [/기획|스토리/,'doc','<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>','정한 내용은 기획서에 모여요','plan'],
+ [/프로토타입/,'check','<path d="M7 8h10a5 5 0 0 1 0 10c-2 0-2.5-2-5-2s-3 2-5 2A5 5 0 0 1 7 8z"/><path d="M8 11v4M6 13h4"/>','',''],
+ [/운영/,'step','<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>','',''],
  [/월드|캐릭터|맵/,'grid','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>','',''],
  [/기능|화면|시스템/,'check','<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>','',''],
  [/꾸미기|디자인|아트/,'grid','<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>','',''],
