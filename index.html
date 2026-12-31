@@ -312,7 +312,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='4DAF0B87BE';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='E72F830580';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -365,7 +365,7 @@ function tweetNote(u,w){if(!w)return{title:'',body:u};if(w.gone)return{title:'X 
 async function takeLinks(){if(linkBusy||!data||!tok)return;linkBusy=true;try{
  for(let it;it=getQ()[0];){const tw=it.u.match(TW),live=n=>!data.deleted.includes(n.id),has=d=>d.notes.some(n=>live(n)&&(tw?((n.body||'').match(new RegExp(TW.source,'ig'))||[]).some(x=>x.match(TW)[1]===tw[1]):(n.body||'').includes(it.u)));
   let dup=has(data);
-  if(!dup){toast('링크를 저장하는 중…');const w=tw?await (preT&&preT.u===it.u?preT.p:readTweet(it.u)):null,c=tw?tweetNote('https://x.com/i/status/'+tw[1],w):{title:it.t&&!/^https?:/.test(it.t)?it.t:'',body:it.u},cc=tw?TCAT:'링크',id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(!dup){toast('링크를 저장하는 중…');const w=tw?await (preT&&preT.u===it.u?preT.p:readTweet(it.u)):null,c=tw?tweetNote('https://x.com/i/status/'+tw[1],w):{title:it.t&&!/^https?:/.test(it.t)?it.t:'',body:it.u},cc=tw?TCAT:'쇼츠',id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
    await commit(d=>{if(d.notes.some(n=>n.id===id))return;if(!d.cats.includes(cc))d.cats.push(cc);d.notes.unshift({id,cat:cc,title:c.title,body:c.body,updated:now()})},'휴대폰: 링크 저장');
    toast(tw&&!w?'링크를 저장했어요. 내용은 다음에 열 때 다시 읽어 올게요':'저장했어요 · '+cc);shareEnd('저장했어요')}
   else{toast('이미 저장한 글이에요');shareEnd('이미 저장한 글이에요')}
