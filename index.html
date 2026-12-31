@@ -150,6 +150,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
 .rx .rs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .rx .rs small{display:block;font-size:12px;color:var(--ink3)}
 .rx .rs b{font-size:20px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nws div{margin-top:10px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.nws small{display:block;font-size:12px;color:var(--ink3)}
 .rx q{display:block;margin-top:8px;font-size:14.5px;line-height:1.5;color:var(--ink)}
 .ch{display:flex;align-items:center;gap:10px;width:100%;padding:14px 0;border-bottom:1px solid var(--rule2);text-align:left}
 .ch span{flex:1;min-width:0;font-weight:650;font-size:15.5px}
@@ -311,7 +312,7 @@ main{padding:6px 20px calc(110px + env(safe-area-inset-bottom))}
  </div>
 </section>
 <script>
-const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='A850139552';
+const API='https://api.github.com/repos/maengguri/slidememo-data/contents/slidememo.json',PV='8082460CA1';
 let tok=localStorage.getItem('sm_tok')||'',data=null,sha=null,tab=localStorage.getItem('sm_tab')||'memos',cat=localStorage.getItem('sm_cat')||'',edit=null,timer=null,saving=false,pend=false,q='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -384,7 +385,7 @@ const noPic=l=>!/^사진:\s*(docs|pics)\//.test(l);
 const firstLine=s=>{const a=(s||'').split('\n').map(x=>x.trim()).filter(Boolean);return a.find(noPic)||(a.length?'사진':'')};
 function renderCats(){const el=$('#cats');
  if(tab!=='memos'){el.innerHTML='';el.classList.add('hide');return}
- const used=[...new Set([...data.cats,...data.notes.map(n=>n.cat).filter(Boolean)])];
+ const used=[...new Set([...data.cats,...data.notes.map(n=>n.cat).filter(Boolean)])].filter(c=>c!==TCAT||data.notes.some(n=>n.cat===c&&!data.deleted.includes(n.id)));
  if(cat&&!used.includes(cat))cat='';
  el.classList.toggle('hide',!used.length);
  el.innerHTML=['',...used].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c||'전체')}</button>`).join('');
@@ -401,6 +402,8 @@ function render(){$('#sync').textContent=data.pushed?'노트북 '+ago(data.pushe
    h+=`<button class="memo" data-m="${esc(m.id)}"><div class="h"><h3>${esc(t)}</h3><time>${esc(ago(m.updated))}</time></div>${rest?`<p>${esc(rest)}</p>`:''}${!cat&&m.cat?`<span class="cat">${esc(m.cat)}</span>`:''}</button>`})}
  else{
   if(!data.games.length)h+='<div class="empty"><img src="icon-192.png" alt="">아직 게임이 없어요.<br>노트북 위젯의 GAME START로 만들어 주세요.</div>';
+  {const nw=data.games.flatMap(g=>(Array.isArray(g.news)?g.news:g.news?[g.news]:[]).map(n=>({...n,g:g.title}))).sort((a,b)=>b.lv-a.lv).slice(0,6);
+   if(nw.length)h+=`<section class="rx nws"><span class="rh">중요한 소식</span>${nw.map(n=>`<div><small>${esc(n.k)} · ${esc(n.g)} · ${esc(n.w)}</small>${esc(n.t)}</div>`).join('')}</section>`}
   data.games.forEach((g,gi)=>{const all=g.chapters.filter(c=>!KEEP.test(c.name)).flatMap(c=>c.items),nd=all.filter(i=>i.done).length,pct=all.length?nd*100/all.length:0;
    h+=`<section class="game"><div class="gh"><h2>${esc(g.title)}</h2><button class="plan-link" data-plan="${gi}">기획서<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
    if(g.react){const r=g.react;h+=`<button class="rx" data-react="${gi}"><span class="rh">출시 반응 · ${esc(r.at)}</span><span class="rs"><span><small>지금</small><b>${num(r.playing)}명</b></span><span><small>하루 방문</small><b>${r.day>=0?'+'+num(r.day):num(r.visits)}</b></span><span><small>좋아요</small><b>${r.like>=0?r.like+'%':'-'}</b></span></span>${(r.good||[]).map(q=>`<q>${esc(q)}</q>`).join('')}</button>`}
